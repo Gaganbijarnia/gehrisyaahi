@@ -396,7 +396,7 @@ else{
 }
 
 /* ---------- UI ---------- */
-const CAPS=['Rub the name to change it',...cur.map(()=>''),''];
+const CAPS=['',...cur.map(()=>''),''];
 const say=()=>{const p=stage>0&&stage<WRITE?POEMS[cur[stage-1]]:null;$('#cap').textContent=p?(p.hers?'Rub the ink for another':''):CAPS[stage];$('#cap').hidden=!$('#cap').textContent;$('#sig').hidden=!p?.hers};
 const paint=()=>{say();document.documentElement.style.setProperty('--fg',LOOK[stage][3]);$('#own').hidden=stage!==WRITE;$('#langs').hidden=stage===WRITE;$('#more').hidden=stage<1;$('#more').textContent=stage===WRITE?'Another word':'Another sher'};
 const setLang=k=>{lang=drift=k;for(const b of $('#langs').children)b.setAttribute('aria-pressed',b.dataset.k===k);
