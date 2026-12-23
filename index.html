@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--fg:#f7e9df;--blue:#4a0d22;--deep:#19060f;--pink:#3d0a1c;--red:#f0a43a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
-body{margin:0;background:#2b0714;color:#f7e9df;font:17px/1.6 Mukta,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
+html{transition:background-color .8s}body{transition:background-color .8s;margin:0;background:#2b0714;color:#f7e9df;font:17px/1.6 Mukta,"Noto Sans Devanagari",sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}
 h2,h3{font-weight:400;font-family:"Rozha One","Noto Serif Devanagari",serif;line-height:1.35}
 a{color:inherit}
@@ -44,6 +44,9 @@ header nav{display:flex;gap:clamp(14px,3vw,32px)}
 #dock.off{opacity:0;visibility:hidden}
 /* room for the host badge, bottom right */
 @media(max-width:900px){#dock{padding-bottom:66px!important}}
+.stage,#dock,#live{touch-action:pan-y pinch-zoom}.stage,#dock,#mic,header{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#word{-webkit-user-select:text;user-select:text}a,button,input,svg{-webkit-tap-highlight-color:#0000}
+/* phone keyboard open: only the word and its line stay */
+.typing #row,.typing #own label{display:none}.typing #dock{padding-bottom:10px!important}
 #cap{font-size:15px;max-width:44ch}#sig{font-size:26px;margin-bottom:8px}#sig[hidden],#cap[hidden]{display:none}
 #langs{display:flex}
 #row button{min-height:44px;padding:0 9px;background:none;border:0;font-size:15px;opacity:.62;cursor:pointer}
@@ -318,11 +321,17 @@ else{
   if(lines){
    const s=mc.width/W,fam='"Rozha One","Noto Serif Devanagari"',big=stage===0||stage===WRITE;
    if(W<700&&!big&&lines.length<3&&lines.some(l=>l.length>22))lines=lines.flatMap(l=>{const w=l.split(' ');let best=1,d=1e9;for(let i=1;i<w.length;i++){const g=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(g<d){d=g;best=i}}return[w.slice(0,best).join(' '),w.slice(best).join(' ')]});
-   const lh=big?1.38:1.6,area=innerHeight-(stage===WRITE?290:220)-(W<=900?50:0);
+   const lh=big?1.38:1.6,area=api.view?Math.max(110,api.view-190):innerHeight-(stage===WRITE?290:220)-(W<=900?50:0);
    mx.font=`400 100px ${fam}`;const wide=Math.max(...lines.map(l=>mx.measureText(l).width));
    const size=Math.min(W*(W<700?.9:.8)/wide*100,area/(lines.length*lh),big?330:84);
-   mx.font=`400 ${size*s}px ${fam}`;mx.fillStyle='#fff';mx.textAlign='center';mx.textBaseline='middle';
-   const mid=(72+area/2)*s;lines.forEach((l,i)=>mx.fillText(l,mc.width/2,mid+(i-(lines.length-1)/2)*size*lh*s));
+   mx.font=`400 ${size*s}px ${fam}`;mx.fillStyle='#fff';mx.textAlign='left';try{mx.direction='ltr'}catch(e){}mx.textBaseline='middle';
+   const mid=(72+area/2)*s;const rowY=i=>mid+(i-(lines.length-1)/2)*size*lh*s,at=lines.map(l=>(mc.width-mx.measureText(l).width)/2);
+   const ink=()=>lines.forEach((l,i)=>mx.fillText(l,at[i],rowY(i)));ink();
+   /* safety net: look at where each line really landed and pull it back to the centre */
+   {const w=320,h=Math.max(1,Math.round(mc.height*w/mc.width)),probe=document.createElement('canvas');probe.width=w;probe.height=h;const P=probe.getContext('2d',{willReadFrequently:true});P.drawImage(mc,0,0,w,h);const D=P.getImageData(0,0,w,h).data,k=mc.width/w;let off=false;
+    lines.forEach((l,i)=>{const a=Math.max(0,Math.floor((rowY(i)-size*s*.3)/k)),b=Math.min(h-1,Math.ceil((rowY(i)+size*s*.3)/k));let L=w,R=-1;for(let y=a;y<=b;y++)for(let x=0;x<w;x++)if(D[(y*w+x)*4]>90){if(x<L)L=x;if(x>R)R=x}
+     if(R>=0){const want=mx.measureText(l).width/k,from=(w-want)/2,e=L>1?L-from:R+1-(from+want);if(Math.abs(e)>w*.035){at[i]-=e*k;off=true}}});
+    if(off){mx.fillStyle='#000';mx.fillRect(0,0,mc.width,mc.height);mx.fillStyle='#fff';ink()}}
    rad=Math.max(1.8,size*(big?.026:.034));rad2=Math.max(3.2,size*(big?.082:.075));
    /* read the drawn letters back: find each top line and the feet that ink can drip from */
    const q=Math.min(1,900/W),sw=Math.round(W*q),sh=Math.round(Hh*q);small.width=sw;small.height=sh;sx.drawImage(mc,0,0,sw,sh);
@@ -340,7 +349,8 @@ else{
    for(let x=need;x<sw-need;x+=2){let y=sh-1;while(y>from&&!on(x,y))y--;if(y<=from+size*q*.2)continue;if(on(x-need,y-need)&&on(x+need,y-need))feet.push([x/q,(y-need*.6)/q])}
    const w=Math.max(1.5,size*(big?.0165:.022)),rnd=(a,b)=>a+Math.random()*(b-a),put=(x,y,L,k)=>{L=Math.min(L,floor-y);if(nd<14&&L>10)drips.set([x,y,L,w*k],nd++*4)};
    const want=big?(W<700?3:4):0,kick=Math.random()*4|0,span=(feet.at(-1)?.[0]??0)-(feet[0]?.[0]??0);
-   const stems=[];for(const f of feet){const c=stems.at(-1);if(c&&f[0]-c.x1<5/q&&Math.abs(f[1]-c.y)<size*.12){c.x1=f[0];if(f[1]>=c.y-.6/q){if(f[1]>c.y+.6/q)c.a=f[0];c.b=f[0];c.y=Math.max(c.y,f[1])}}else stems.push({x1:f[0],a:f[0],b:f[0],y:f[1]})}
+   const stems=[];for(const f of feet){const c=stems.at(-1);if(c&&f[0]-c.x1<5/q&&Math.abs(f[1]-c.y)<size*.12){c.x1=f[0];if(f[1]>=c.y-.6/q){if(f[1]>c.y+.6/q)c.a=f[0];c.b=f[0];c.y=Math.max(c.y,f[1])}}else stems.push({x0:f[0],x1:f[0],a:f[0],b:f[0],y:f[1]})}
+   {const low=Math.max(...stems.map(c=>c.y)),good=stems.filter(c=>c.y>low-size*.16&&c.x1-c.x0>size*.05);if(good.length>1)stems.splice(0,stems.length,...good)}
    for(let i=0,n=Math.min(want,stems.length);i<n;i++){const c=stems[Math.min(stems.length-1,Math.floor((i+rnd(.15,.85))*stems.length/n))];put((c.a+c.b)/2,c.y,(floor-c.y)*[.34,.8,.2,.52][(i+kick)%4]*rnd(.85,1.1),rnd(.85,1.3))}
    for(const[a,b,y]of line)if(b-a>40)for(let i=0;i<1;i++)put(a+(b-a)*rnd(.3,.7),y,big?(floor-y)*rnd(.14,.3):size*rnd(.6,1.1),rnd(.5,.9));
   }
@@ -348,16 +358,17 @@ else{
  };
  const poke=(x,y,dx,dy,ink,r)=>{const asp=W/Hh;run(splat,vel.w2,{t:T(vel.r.t),at:[x,y],add:[dx,dy,0],r,asp});vel.swap();if(ink){run(splat,dye.w2,{t:T(dye.r.t),at:[x,y],add:[ink,0,0],r:r*.35,asp});dye.swap()}idle=0};
  api.burst=(n=9,f=420)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283;poke(.1+.8*(i+.5)/n,.42+Math.random()*.3,Math.cos(a)*f,Math.sin(a)*f,0,.006)}};
+ const settle=()=>{heal=60;clearTimeout(timer);timer=setTimeout(()=>heal=2.6,450)};
  api.retext=(soft)=>{if(!W)return;clearTimeout(timer);idle=0;
   const L=linesNow();
-  if(calm){heal=60;drawText(L);return}
+  if(calm){settle();drawText(L);return}
   if(soft){heal=5;drawText(L);return}
   heal=.7;drawText(null);api.burst();
   timer=setTimeout(()=>{drawText(linesNow());heal=2.6;idle=0},620)};
  api.resize=()=>{W=cv.clientWidth;Hh=cv.clientHeight;const q=Math.min(Math.max(devicePixelRatio||1,W<700?1.5:1.25),2,2300/Math.max(W,Hh))*scale;cv.width=mc.width=Math.round(W*q);cv.height=mc.height=Math.round(Hh*q);for(const x of[vel,dye,pr,bl,bw,hm])x&&x.free();
   const b=144,a=W/Hh,w=Math.round(a>1?b*a:b),h=Math.round(a>1?b:b/a);vel=pair(w,h);pr=pair(w,h);if(!cu||cu.w!==w||cu.h!==h){cu=fbo(w,h);dv=fbo(w,h)}dye=pair(cv.width,cv.height);bl=pair(cv.width>>1,cv.height>>1);bw=pair(cv.width>>2,cv.height>>2);hm=pair(cv.width>>1,cv.height>>1);drawText(linesNow());idle=0};
  api.poke=poke;api.size=()=>[W,Hh];
- let last=0,was=0,cut=0,locked=false;
+ let last=0,was=0,cut=0,locked=false,touched=-1e4;const coarse=matchMedia('(hover:none)').matches;
  const step=dt=>{
   const px=[1/vel.w,1/vel.h];
   if(idle<6){
@@ -373,32 +384,47 @@ else{
   if(covered)return;clock+=calm?0:dt;const live=idle<10||(nd>0&&!calm);idle=Math.min(idle+dt,12);
   if(live&&!calm&&!locked&&++seen>30){slow=slow*.95+Math.min(now-was,200)*.05;
    if(seen>100){if(cut&&slow>cut*.88){scale/=.8;locked=true;api.resize();return}
-    if(slow>40&&scale>.6){cut=slow;scale*=.8;seen=0;slow=20;api.resize();return}if(cut)locked=true;seen=31}}was=now;for(const i of[0,1])lamp[i]+=(aim[i]-lamp[i])*.07;
+    if(slow>40&&scale>.6){cut=slow;scale*=.8;seen=0;slow=20;api.resize();return}if(cut)locked=true;seen=31}}was=now;if(coarse&&!calm&&now-touched>2200){aim[0]=.5+.42*Math.sin(clock*.55);aim[1]=.62+.2*Math.sin(clock*.37)}for(const i of[0,1])lamp[i]+=(aim[i]-lamp[i])*.07;
   const L=LOOK[stage].map(hex),e=calm?1:1-Math.exp(-dt*3.2);col.forEach((c,i)=>c.forEach((v,j)=>c[j]=v+(L[i][j]-v)*e));
   tick++;if(live){age+=dt}if(live&&(idle<6||tick%2)){step((dt||.016)*(idle<6?1:2));run(blur,bl.w2,{d:T(dye.r.t),dir:[rad/W,0]});bl.swap();run(blur,bl.w2,{d:T(bl.r.t),dir:[0,rad/Hh]});bl.swap();run(blur,bw.w2,{d:T(bl.r.t),dir:[rad2/W,0]});bw.swap();run(blur,bw.w2,{d:T(bw.r.t),dir:[0,rad2/Hh]});bw.swap();run(mixh,hm.w2,{b:T(bl.r.t),b2:T(bw.r.t),rad,rad2,fine:stage===0||stage===WRITE?0:1});hm.swap()}
   run(show,null,{d:T(dye.r.t),b:T(bl.r.t),b2:T(bw.r.t),ht:T(hm.r.t),time:clock,rad,rad2,fine:stage===0||stage===WRITE?0:1,lp:lamp,bg:col[0],ink:col[1],thin:col[2],css:[W,Hh]})};
- api.start=()=>{api.resize();heal=calm?60:1.6;if(!calm)api.burst(7,260);requestAnimationFrame(frame)};
- cv.addEventListener('webglcontextlost',()=>{document.body.classList.add('nogl');cv.hidden=true});
+ api.start=()=>{api.resize();calm?settle():heal=1.6;if(!calm)api.burst(7,260);requestAnimationFrame(frame)};
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();document.body.classList.add('nogl');cv.hidden=true;
+  const again=()=>{if(document.hidden)return;let t=0;try{t=+sessionStorage.getItem('ink')||0;sessionStorage.setItem('ink',Date.now())}catch(_){return}if(Date.now()-t>15000)location.reload()};
+  document.hidden?document.addEventListener('visibilitychange',again):setTimeout(again,600)});
 
  /* pointer: moving drags the ink, pressing pours more */
- let ox=null,oy=null,down=false;
+ let ox=null,oy=null,down=false,finger=null;
  /* rubbing = back-and-forth sideways travel over the words; it fades if they stop, and rests while a new sher settles */
  let rub=0,rubAt=0,turns=0,dir=0;
- const rubbed=(dx,y)=>{const n=performance.now();rub*=Math.exp(-(n-rubAt)/900);if(n-rubAt>700)turns=0;rubAt=n;if(age<1.6||(stage===WRITE&&word.value.trim())||y<70||y>innerHeight-150)return;
+ const rubbed=(dx,y)=>{const n=performance.now();rub*=Math.exp(-(n-rubAt)/900);if(n-rubAt>(finger?1100:700))turns=0;rubAt=n;if(age<1.6||(stage===WRITE&&word.value.trim())||y<70||y>innerHeight-150)return;
   if(Math.abs(dx)>2&&Math.sign(dx)!==dir){dir=Math.sign(dx);turns++}rub+=Math.abs(dx);if(turns>2&&rub>Math.min(W*.55,520)){rub=turns=0;nextPoem()}};
- const move=(x,y)=>{if(!W||calm||covered)return;if(ox!==null){const dx=x-ox,dy=y-oy;rubbed(dx,y);if(dx||dy)poke(x/W,1-y/Hh,Math.max(-700,Math.min(700,dx*16)),Math.max(-700,Math.min(700,-dy*16)),down?.55:.05,.0016)}ox=x;oy=y};
- const drop=(x,y)=>{if(!W||calm||covered)return;ox=x;oy=y;for(let i=0;i<6;i++){const a=i/6*6.283+Math.random();poke(x/W+Math.cos(a)*.012,1-y/Hh+Math.sin(a)*.012,Math.cos(a)*230,Math.sin(a)*230,.45,.0012)}};
+ const move=(x,y)=>{if(!W||covered)return;if(ox!==null){const dx=x-ox,dy=y-oy;rubbed(dx,y);
+  /* fast swipes arrive as a few far-apart points: fill the gap so the stroke is unbroken */
+  if(dx||dy){const n=finger?Math.min(4,Math.ceil(Math.hypot(dx,dy)/16)):1,c=v=>Math.max(-700,Math.min(700,v*16));for(let i=1;i<=n;i++)poke((ox+dx*i/n)/W,1-(oy+dy*i/n)/Hh,c(dx)/Math.sqrt(n),c(-dy)/Math.sqrt(n),down?.55/Math.sqrt(n):.05,finger?.0026:.0016)}}ox=x;oy=y};
+ const drop=(x,y)=>{if(!W||covered)return;for(let i=0;i<6;i++){const a=i/6*6.283+Math.random();poke(x/W+Math.cos(a)*.012,1-y/Hh+Math.sin(a)*.012,Math.cos(a)*230,Math.sin(a)*230,.45,.0012)}};
  addEventListener('pointermove',e=>{aim[0]=e.clientX/innerWidth;aim[1]=1-e.clientY/innerHeight;if(e.pointerType!=='touch')move(e.clientX,e.clientY)});
- addEventListener('pointerdown',e=>{if(e.target.closest('a,button,input'))return;if(e.pointerType!=='touch')down=true;drop(e.clientX,e.clientY)});
+ addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.target.closest('a,button,input'))return;down=true;ox=e.clientX;oy=e.clientY;drop(ox,oy)});
  for(const t of['pointerup','pointercancel','blur'])addEventListener(t,()=>down=false);
- addEventListener('touchmove',e=>{down=true;move(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
- addEventListener('touchend',()=>{down=false;ox=null});
+ /* touch: the first few pixels decide. Sideways = rub (the page holds still), up/down = scroll (the ink is left alone), no travel = a drop */
+ addEventListener('touchstart',e=>{const p=e.touches[0];finger=e.touches.length>1||covered||e.target.closest('a,button,input,#live,#books,#name')?null:{x:p.clientX,y:p.clientY,mode:0,t:performance.now()};ox=null;down=false},{passive:true});
+ addEventListener('touchmove',e=>{if(!finger)return;const p=e.touches[0],x=p.clientX,y=p.clientY;touched=performance.now();
+  if(!finger.mode){const dx=Math.abs(x-finger.x),dy=Math.abs(y-finger.y);if(dx+dy<4)return;finger.mode=dx>dy*.75?1:2;if(finger.mode===1){down=true;ox=finger.x;oy=finger.y;turns++;dir=0}}
+  if(finger.mode===1){if(e.cancelable)e.preventDefault();move(x,y)}},{passive:false});
+ for(const k of['touchend','touchcancel'])addEventListener(k,()=>{if(k==='touchend'&&finger&&!finger.mode&&performance.now()-finger.t<600){touched=performance.now();drop(finger.x,finger.y)}finger=null;down=false;ox=null});
+ /* phone keyboard: Safari slides the page under it, so follow what is really visible */
+ const vv=window.visualViewport;
+ if(vv){const dock=$('#dock');let vt,had=0;const fit=()=>{const on=document.activeElement===word&&stage===WRITE&&document.documentElement.clientHeight-vv.height>120&&vv.scale<1.05;
+   document.body.classList.toggle('typing',on);dock.style.transform='';cv.style.transform=on?`translateY(${vv.offsetTop}px)`:'';
+   if(on)dock.style.transform=`translateY(${vv.offsetTop+vv.height-dock.getBoundingClientRect().bottom}px)`;
+   const v=on?Math.round(vv.height):0;if(Math.abs(v-had)>30){had=v;api.view=v;clearTimeout(vt);vt=setTimeout(()=>api.retext(true),90)}};
+  vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);word.addEventListener('focus',()=>setTimeout(fit,350));word.addEventListener('blur',()=>setTimeout(()=>{fit();onScroll()},80))}
 }
 
 /* ---------- UI ---------- */
 const CAPS=['',...cur.map(()=>''),''];
 const say=()=>{const p=stage>0&&stage<WRITE?POEMS[cur[stage-1]]:null;$('#cap').textContent=p?(p.hers?'Rub the ink for another':''):CAPS[stage];$('#cap').hidden=!$('#cap').textContent;$('#sig').hidden=!p?.hers};
-const paint=()=>{say();document.documentElement.style.setProperty('--fg',LOOK[stage][3]);$('#own').hidden=stage!==WRITE;$('#langs').hidden=stage===WRITE;$('#more').hidden=stage<1;$('#more').textContent=stage===WRITE?'Another word':'Another sher'};
+const paint=()=>{say();document.documentElement.style.setProperty('--fg',LOOK[stage][3]);$('#own').hidden=stage!==WRITE;{const c='#'+[1,3,5].map(i=>Math.round(parseInt(LOOK[stage][0].substr(i,2),16)*.7).toString(16).padStart(2,'0')).join('');document.body.style.backgroundColor=document.documentElement.style.backgroundColor=c;document.querySelector('meta[name=theme-color]')?.setAttribute('content',c)}$('#langs').hidden=stage===WRITE;$('#more').hidden=stage<1;$('#more').textContent=stage===WRITE?'Another word':'Another sher'};
 const setLang=k=>{lang=drift=k;for(const b of $('#langs').children)b.setAttribute('aria-pressed',b.dataset.k===k);
  for(const e of document.querySelectorAll('[data-ro]')){e.dataset.hi??=e.textContent;e.textContent=k==='hi'?e.dataset.hi:e.dataset.ro;e.lang=k==='hi'?'hi':'hi-Latn'}word.placeholder=k==='hi'?'यहाँ लिखिए':'Yahan likhiye';cur.forEach((_,i)=>fill(i));if(stage!==WRITE)api.retext()};
 $('#langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){picked=true;setLang(b.dataset.k)}});
@@ -407,28 +433,29 @@ const onScroll=()=>{ const mid=innerHeight*.5;let n=0;stages.forEach((s,i)=>{if(
  const t=$('#live').getBoundingClientRect().top;covered=t<=0;$('#dock').classList.toggle('off',t<innerHeight*.93);
  const h=$('header');h.style.color=t<40?'#f7e9df':'';
  if(!covered)idle=0;
- if(n!==stage){stage=n;if(n===WRITE)nextWord();paint();api.retext()}};
+ if(n!==stage&&!document.body.classList.contains('typing')){stage=n;if(n===WRITE)nextWord();paint();api.retext()}};
 addEventListener('scroll',onScroll,{passive:true});
 let rw=innerWidth,rt;addEventListener('resize',()=>{if(innerWidth===rw&&innerWidth<800)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>okay&&api.resize(),150)});
 let wt;word.addEventListener('input',()=>{clearTimeout(wt);wt=setTimeout(()=>api.retext(true),120);window.claude?.hot?.snapshot(()=>({w:word.value}))});
-$('#own').addEventListener('submit',e=>{e.preventDefault();api.retext()});
+$('#own').addEventListener('submit',e=>{e.preventDefault();api.retext();if(matchMedia('(hover:none)').matches)word.blur()});
 window.claude?.hot?.ready?.(d=>{if(d?.w){word.value=d.w;if(stage===WRITE)api.retext(true)}});
 /* the Sahyadri wakes up on every visit */
 if(!calm){const end=$('#name');end.classList.add('wait','away');const visit=new IntersectionObserver(([e])=>{end.classList.toggle('away',!e.isIntersecting);if(!e.isIntersecting)end.classList.add('wait');else if(e.intersectionRatio>.38)end.classList.remove('wait')},{threshold:[0,.4]});visit.observe(end)}
 /* stage: the spotlight follows the pointer (or the middle of the screen on touch) and the mic swings */
-{const live=$('#live'),mic=$('#mic'),set=[...document.querySelectorAll('#set a')],at=[innerWidth/2,innerHeight*.6],pos=[...at];let seen=false,busy=false,ang=calm?0:9,av=0,lx=null,drag=false,mouse=false;
+{const live=$('#live'),mic=$('#mic'),set=[...document.querySelectorAll('#set a')],at=[innerWidth/2,innerHeight*.6],pos=[...at];let seen=false,busy=false,ang=calm?0:9,av=0,lx=null,drag=false,mouse=false,until=0,top0=null;
  const tick=()=>{if(!seen){busy=false;return}
-  if(!mouse){at[0]=innerWidth*(.5+(calm?0:.28*Math.sin(performance.now()/1400)));at[1]=innerHeight*.52}
+  if(!mouse&&performance.now()>until){at[0]=innerWidth*(.5+(calm?0:.28*Math.sin(performance.now()/1400)));at[1]=innerHeight*.52}
   for(const i of[0,1])pos[i]+=(at[i]-pos[i])*(calm?1:.13);
-  const b=live.getBoundingClientRect();live.style.setProperty('--x',pos[0]-b.left+'px');live.style.setProperty('--y',pos[1]-b.top+'px');
+  const b=live.getBoundingClientRect();if(!mouse&&!calm&&top0!==null)av+=Math.max(-30,Math.min(30,b.top-top0))*.006;top0=b.top;live.style.setProperty('--x',pos[0]-b.left+'px');live.style.setProperty('--y',pos[1]-b.top+'px');
   for(const a of set){const q=a.getBoundingClientRect();a.style.setProperty('--lx',pos[0]-q.left+'px');a.style.setProperty('--ly',pos[1]-q.top+'px')}
   if(!calm){if(!drag){av+=-ang*.0045;av*=.988;ang+=av}mic.style.transform=`rotate(${ang}deg)`}
   requestAnimationFrame(tick)};
  const eye=new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!busy){busy=true;tick()}});eye.observe(live);
- live.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&!drag)return;if(e.pointerType!=='touch'){mouse=true;at[0]=e.clientX;at[1]=e.clientY}
+ const lit=e=>{if(e.pointerType==='touch'){at[0]=e.clientX;at[1]=e.clientY;until=performance.now()+2600}};live.addEventListener('pointerdown',lit);
+ live.addEventListener('pointermove',e=>{lit(e);if(e.pointerType==='touch'&&!drag)return;if(e.pointerType!=='touch'){mouse=true;at[0]=e.clientX;at[1]=e.clientY}
   if(drag){const b=live.getBoundingClientRect(),n=Math.max(-60,Math.min(60,-Math.atan2(e.clientX-b.left-b.width/2,Math.max(60,e.clientY-b.top))*57.3));av=(n-ang)*.5;ang=n}
   else if(lx!==null&&e.clientY<live.getBoundingClientRect().top+420)av-=Math.max(-40,Math.min(40,e.clientX-lx))*.007;lx=e.clientX});
- mic.addEventListener('pointerdown',e=>{if(calm)return;drag=true;mic.setPointerCapture(e.pointerId);e.preventDefault()});
+ mic.addEventListener('pointerdown',e=>{if(calm)return;drag=true;av+=e.clientX<innerWidth/2?-1:1;mic.setPointerCapture(e.pointerId);e.preventDefault()});
  for(const k of['pointerup','pointercancel'])mic.addEventListener(k,()=>drag=false)}
 paint();
 /* the name drifts between both languages until the visitor rubs it or picks one */
