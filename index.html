@@ -181,20 +181,15 @@ header nav{display:flex;gap:clamp(14px,3vw,32px)}
 /* ---------- CONTENT: her poems and books ---------- */
 const LANGS=[['hi','हिन्दी'],['en','English']];
 const HERO={hi:['गहरीस्याही'],en:['Gehrisyaahi']};
-const POEMS=[ /* hers:1 marks a real line by her; everything else is a sample. en holds the same line in Hinglish */
+const POEMS=[ /* all by Gehrisyaahi. hi = Hindi lines as she wrote them, en = the same lines in Hinglish */
  {hers:1,hi:['मैं मेरे','मन की माली'],en:['Main mere','mann ki maali']},
- {hi:['स्याही सूख गई, बात अभी गीली है','ख़त पुराना है, मगर रात अभी गीली है'],
-  en:['Syaahi sookh gayi, baat abhi geeli hai','Khat purana hai, magar raat abhi geeli hai']},
- {hi:['मैंने काग़ज़ पे फ़क़त नाम लिखा था तेरा','लोग कहते हैं कि दीवान मुकम्मल है मेरा'],
-  en:['Maine kaagaz pe faqat naam likha tha tera','Log kehte hain ki deewan mukammal hai mera']},
- {hi:['बूँद काग़ज़ पे गिरी और नदी हो गई','बात दो पल की थी, एक सदी हो गई'],
-  en:['Boond kaagaz pe giri aur nadi ho gayi','Baat do pal ki thi, ek sadi ho gayi']},
- {hi:['दरवाज़े पे दस्तक थी, मैं समझी हवा होगी','अब सोचती हूँ शायद वो तेरी सदा होगी'],en:['Darwaaze pe dastak thi, main samjhi hawa hogi','Ab sochti hoon shaayad wo teri sadaa hogi']},
- {hi:['चाय ठंडी हो गई, बातें अधूरी रह गईं','पास बैठे थे मगर थोड़ी सी दूरी रह गई'],en:['Chai thandi ho gayi, baatein adhoori reh gayin','Paas baithe the magar thodi si doori reh gayi']},
- {hi:['शहर ने पूछा पता, मैं गाँव का घर लिख आई','एक ख़ाली से लिफ़ाफ़े में सफ़र लिख आई'],en:['Shehar ne poocha pata, main gaanv ka ghar likh aayi','Ek khaali se lifaafe mein safar likh aayi']},
- {hi:['नींद आँखों से ये कहकर रात भर रूठी रही','सच तो सोने जा चुका था, बात बस झूठी रही'],en:['Neend aankhon se ye kehkar raat bhar roothi rahi','Sach to sone ja chuka tha, baat bas jhoothi rahi']},
- {hi:['माँ ने आँचल में समेटा तो ये जाना मैंने','छत किसे कहते हैं, घर किसको है माना मैंने'],en:['Maa ne aanchal mein sameta to ye jaana maine','Chhat kise kehte hain, ghar kisko hai maana maine']},
- {hi:['आईना देखा तो कोई और ही मुझमें मिला','ख़ुद से बिछड़े एक अरसा हो गया, तब ये खुला'],en:['Aaina dekha to koi aur hi mujhmein mila','Khud se bichhde ek arsa ho gaya, tab ye khula']}
+ {hers:1,hi:['चाँद चकोर सब साथ चाहती हूँ ।','हल्की काली रात चाहती हूँ ।','अनंत काल का सूरज मिलें मुझे,','मैं दिनकर सी आग चाहती हूँ ।'],en:['Chaand chakor sab saath chahti hoon','Halki kaali raat chahti hoon','Anant kaal ka sooraj mile mujhe,','Main dinkar si aag chahti hoon']},
+ {hers:1,hi:['गर वो डर जातें','तो हम यहाँ ना होतें ।','और गर मैं डर गई','तो आने वाले वो वहाँ ना होंगें ।'],en:['Gar wo darr jaate','To hum yahan na hote','Aur gar main darr gayi','To aane waale wo wahan na honge']},
+ {hers:1,hi:['कायनात ढूँढने निकली','कोर किनारें नाप के बैठी ।','सारे सफ़र ना सास ली मैंने','ज़माने की रंगी बात ना की मैंने','भाग भटक कर घर जो आई फिर','मेरी चीज़ बड़ी महफ़ूज़ मिली मुझे ।'],en:['Kaaynaat dhoondhne nikli','Kor kinaare naap ke baithi','Saare safar na saans li maine','Zamaane ki rangi baat na ki maine','Bhaag bhatak kar ghar jo aayi phir','Meri cheez badi mehfooz mili mujhe']},
+ {hers:1,hi:['कर्म कमाई सब साथ चाहती हूँ ।','थोड़ी थोड़ी हार चाहती हूँ ।','सीना भर भर सास मिलें मुझे,','मैं जीना दो सौ साल चाहती हूँ ।'],en:['Karm kamaai sab saath chahti hoon','Thodi thodi haar chahti hoon','Seena bhar bhar saans mile mujhe,','Main jeena do sau saal chahti hoon']},
+ {hers:1,hi:['चीज़ो को पीछे छोड़ना','कभी आसान नहीं हो सकता ।'],en:['Cheezon ko peeche chhodna','Kabhi aasaan nahin ho sakta']},
+ {hers:1,hi:['पर परम की नियति परम होती हैं ।','किसी का किसी को मिलना,','कुछ का अनंत तक साथ रहना,','और किसी का पीछे छूट जाना,','सब नियति हैं ।'],en:['Par param ki niyati param hoti hai','Kisi ka kisi ko milna,','Kuch ka anant tak saath rehna,','Aur kisi ka peeche chhoot jaana,','Sab niyati hai']},
+ {hers:1,hi:['सब होना हैं, सब होगा...','और मेरे हित में होगा ।'],en:['Sab hona hai, sab hoga...','Aur mere hit mein hoga']}
 ];
 /* single words for the last ink screen: a new one on every visit and every rub */
 const WORDS=[['इश्क़','Ishq'],['ख़्वाब','Khwaab'],['चाँद','Chaand'],['बारिश','Baarish'],['ख़ामोशी','Khamoshi'],['सफ़र','Safar'],['यादें','Yaadein'],['घर','Ghar'],['माँ','Maa'],['रूह','Rooh'],['इंतज़ार','Intezaar'],['आज़ादी','Aazaadi'],['काग़ज़','Kaagaz'],['सुकून','Sukoon'],['उम्मीद','Ummeed'],['आईना','Aaina'],['रात','Raat'],['मोहब्बत','Mohabbat']];
@@ -282,10 +277,10 @@ else{
   mx.fillStyle='#000';mx.fillRect(0,0,mc.width,mc.height);
   if(lines){
    const s=mc.width/W,fam='"Rozha One","Noto Serif Devanagari"',big=stage===0||stage===WRITE;
-   if(W<700&&!big&&lines.some(l=>l.length>22))lines=lines.flatMap(l=>{const w=l.split(' ');let best=1,d=1e9;for(let i=1;i<w.length;i++){const g=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(g<d){d=g;best=i}}return[w.slice(0,best).join(' '),w.slice(best).join(' ')]});
+   if(W<700&&!big&&lines.length<3&&lines.some(l=>l.length>22))lines=lines.flatMap(l=>{const w=l.split(' ');let best=1,d=1e9;for(let i=1;i<w.length;i++){const g=Math.abs(w.slice(0,i).join(' ').length-w.slice(i).join(' ').length);if(g<d){d=g;best=i}}return[w.slice(0,best).join(' '),w.slice(best).join(' ')]});
    const lh=big?1.38:1.6,area=innerHeight-(stage===WRITE?290:220)-(W<=900?50:0);
    mx.font=`400 100px ${fam}`;const wide=Math.max(...lines.map(l=>mx.measureText(l).width));
-   const size=Math.min(W*(big?(W<700?.9:.8):.8)/wide*100,area/(lines.length*lh),big?330:84);
+   const size=Math.min(W*(W<700?.9:.8)/wide*100,area/(lines.length*lh),big?330:84);
    mx.font=`400 ${size*s}px ${fam}`;mx.fillStyle='#fff';mx.textAlign='center';mx.textBaseline='middle';
    const mid=(72+area/2)*s;lines.forEach((l,i)=>mx.fillText(l,mc.width/2,mid+(i-(lines.length-1)/2)*size*lh*s));
    rad=Math.max(2.2,size*(big?.034:.05));
@@ -297,9 +292,9 @@ else{
     for(let y=a;y<=z;y++){let n=0;for(let x=0;x<sw;x++)n+=on(x,y);sum.push(n);top=Math.max(top,n)}
     const p=sum.indexOf(top);let y0=p,y1=p;while(sum[y0-1]>top*.72)y0--;while(sum[y1+1]>top*.72)y1++;
     let x0=0,x1=sw-1;while(x0<sw&&!on(x0,a+p))x0++;while(x1>0&&!on(x1,a+p))x1--;
-    const Y0=(a+y0)/q*s,Y1=(a+y1+1)/q*s,m=(Y0+Y1)/2,t=(Y1-Y0)*.14,X0=(x0+2)/q*s,X1=(x1-1)/q*s,R=mc.width;
+    const cap=size*s*.07,mid0=(a+p+.5)/q*s,thin=!big&&(y1-y0+1)/q*s>cap,Y0=thin?mid0-cap/2:(a+y0)/q*s,Y1=thin?mid0+cap/2:(a+y1+1)/q*s,m=(Y0+Y1)/2,t=(Y1-Y0)*.14,X0=(x0+2)/q*s,X1=(x1-1)/q*s,R=mc.width;
     const arm=(A,B)=>{mx.beginPath();mx.moveTo(A,Y0);mx.quadraticCurveTo((A+B)/2,m-t*2,B,m-t);mx.lineTo(B,m+t);mx.quadraticCurveTo((A+B)/2,m+t*2,A,Y1);mx.fill()};
-    if(big||i%2===0){arm(X0,0);line.push([0,X0/s,m/s])}if(big||i%2===1){arm(X1,R);line.push([X1/s,W,m/s])}});
+    if(big||i===0){arm(X0,0);line.push([0,X0/s,m/s])}if(big||i===lines.length-1){arm(X1,R);line.push([X1/s,W,m/s])}});
    /* drips: from the feet of the last line, and from the top line where it runs to the edge */
    const floor=innerHeight-(stage===WRITE?215:150)-(W<=900?50:0),feet=[],from=Math.round((mid/s+((lines.length-1)/2-.5)*size*lh)*q),need=Math.max(2,Math.round(size*q*.035));
    for(let x=need;x<sw-need;x+=2){let y=sh-1;while(y>from&&!on(x,y))y--;if(y<=from+size*q*.2)continue;if(on(x-need,y-need)&&on(x+need,y-need))feet.push([x/q,(y-need*.6)/q])}
@@ -357,7 +352,7 @@ else{
 
 /* ---------- UI ---------- */
 const CAPS=['Rub the name to change it',...cur.map(()=>''),''];
-const say=()=>{const p=stage>0&&stage<WRITE?POEMS[cur[stage-1]]:null;$('#cap').textContent=p?(p.hers?'Rub the ink for another':'Sample sher, hers coming soon'):CAPS[stage];$('#cap').hidden=!$('#cap').textContent;$('#sig').hidden=!p?.hers};
+const say=()=>{const p=stage>0&&stage<WRITE?POEMS[cur[stage-1]]:null;$('#cap').textContent=p?(p.hers?'Rub the ink for another':''):CAPS[stage];$('#cap').hidden=!$('#cap').textContent;$('#sig').hidden=!p?.hers};
 const paint=()=>{say();document.documentElement.style.setProperty('--fg',LOOK[stage][3]);$('#own').hidden=stage!==WRITE;$('#langs').hidden=stage===WRITE;$('#more').hidden=stage<1;$('#more').textContent=stage===WRITE?'Another word':'Another sher'};
 const setLang=k=>{lang=drift=k;for(const b of $('#langs').children)b.setAttribute('aria-pressed',b.dataset.k===k);
  for(const e of document.querySelectorAll('[data-ro]')){e.dataset.hi??=e.textContent;e.textContent=k==='hi'?e.dataset.hi:e.dataset.ro;e.lang=k==='hi'?'hi':'hi-Latn'}word.placeholder=k==='hi'?'यहाँ लिखिए':'Yahan likhiye';cur.forEach((_,i)=>fill(i));if(stage!==WRITE)api.retext()};
