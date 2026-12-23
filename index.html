@@ -241,11 +241,11 @@ else{
   float per=7.+mod(q.x*.37,6.),ph=fract(time/per+q.x*.013),sw=smoothstep(.15,.86,ph)*(1.-smoothstep(.86,.9,ph));
   float L=q.z*grow*(.93+.07*sw),rb=W*(1.02+.42*sw)*smoothstep(0.,.25,grow);
   /* thread, thinning as it runs */
-  float y=clamp(e.y,-W,L),th=W*mix(.62,.3,clamp(y/max(L,1.),0.,1.));float D=length(vec2(e.x,e.y-y))-th;
+  float y=clamp(e.y,W*.6,max(L,W*.6)),th=W*mix(.62,.3,clamp(y/max(L,1.),0.,1.));float D=length(vec2(e.x,e.y-y))-th;
   /* bead: surface tension pulls it into a tear */
   D=smin(D,length((e-vec2(0,L))*vec2(1.,.9))-rb,W*4.2);
   /* where it leaves the letter the metal fans out */
-  float fl=W*3.1*exp(-max(e.y,0.)/(W*1.5));if(e.y>-W*1.2)D=smin(D,max(abs(e.x)-fl,abs(e.y-W)-W*2.2),W*1.2);
+  float fl=W*3.1*exp(-max(e.y,0.)/(W*1.5));if(e.y>-W*.1)D=min(D,max(abs(e.x)-fl,abs(e.y-W*1.8)-W*1.9));
   /* the drop that lets go */
   float f=(ph-.88)/.12*per*.12;if(f>0.&&grow>.9){vec2 c=e-vec2(0,L+rb+f*f*1500.+f*20.);D=min(D,length(c*vec2(1.+f*.5,1./(1.+f*1.4)))-W*1.05);}
   t=max(t,1.-smoothstep(-.7,.7,D));}
