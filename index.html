@@ -173,7 +173,7 @@ header nav{display:flex;gap:clamp(14px,3vw,32px)}
   <p id="sig" class="sign" hidden>-gehrisyaahi-</p>
   <p id="cap"></p>
   <form id="own" hidden><label for="word">Rub for another word, or write your own</label><input id="word" maxlength="22" autocomplete="off" placeholder="यहाँ लिखिए"></form>
-  <div id="row"><div id="langs" role="group" aria-label="Language"></div><button type="button" id="more" hidden>Another</button></div>
+  <div id="row"><div id="langs" role="group" aria-label="Language"></div><button type="button" id="more" hidden>Another sher</button></div>
 </div>
 
 <script>
@@ -181,14 +181,20 @@ header nav{display:flex;gap:clamp(14px,3vw,32px)}
 /* ---------- CONTENT: her poems and books ---------- */
 const LANGS=[['hi','हिन्दी'],['en','English']];
 const HERO={hi:['गहरीस्याही'],en:['Gehrisyaahi']};
-const POEMS=[ /* add her poems: hi = Hindi lines, en = Hinglish */
+const POEMS=[ /* hers:1 marks a real line by her; everything else is a sample. en holds the same line in Hinglish */
  {hers:1,hi:['मैं मेरे','मन की माली'],en:['Main mere','mann ki maali']},
- {hers:1,hi:['सह्याद्रि'],en:['Sahyadri']},
- {hers:1,hi:['बापूजी'],en:['Bapuji']},
- {hers:1,hi:['चार लोग'],en:['Chaar Log']},
- {hers:1,hi:['घर'],en:['Ghar']},
- {hers:1,hi:['आज़ादी'],en:['Aazaadi']},
- {hers:1,hi:['गुड़िया'],en:['Gudiya']}
+ {hi:['स्याही सूख गई, बात अभी गीली है','ख़त पुराना है, मगर रात अभी गीली है'],
+  en:['Syaahi sookh gayi, baat abhi geeli hai','Khat purana hai, magar raat abhi geeli hai']},
+ {hi:['मैंने काग़ज़ पे फ़क़त नाम लिखा था तेरा','लोग कहते हैं कि दीवान मुकम्मल है मेरा'],
+  en:['Maine kaagaz pe faqat naam likha tha tera','Log kehte hain ki deewan mukammal hai mera']},
+ {hi:['बूँद काग़ज़ पे गिरी और नदी हो गई','बात दो पल की थी, एक सदी हो गई'],
+  en:['Boond kaagaz pe giri aur nadi ho gayi','Baat do pal ki thi, ek sadi ho gayi']},
+ {hi:['दरवाज़े पे दस्तक थी, मैं समझी हवा होगी','अब सोचती हूँ शायद वो तेरी सदा होगी'],en:['Darwaaze pe dastak thi, main samjhi hawa hogi','Ab sochti hoon shaayad wo teri sadaa hogi']},
+ {hi:['चाय ठंडी हो गई, बातें अधूरी रह गईं','पास बैठे थे मगर थोड़ी सी दूरी रह गई'],en:['Chai thandi ho gayi, baatein adhoori reh gayin','Paas baithe the magar thodi si doori reh gayi']},
+ {hi:['शहर ने पूछा पता, मैं गाँव का घर लिख आई','एक ख़ाली से लिफ़ाफ़े में सफ़र लिख आई'],en:['Shehar ne poocha pata, main gaanv ka ghar likh aayi','Ek khaali se lifaafe mein safar likh aayi']},
+ {hi:['नींद आँखों से ये कहकर रात भर रूठी रही','सच तो सोने जा चुका था, बात बस झूठी रही'],en:['Neend aankhon se ye kehkar raat bhar roothi rahi','Sach to sone ja chuka tha, baat bas jhoothi rahi']},
+ {hi:['माँ ने आँचल में समेटा तो ये जाना मैंने','छत किसे कहते हैं, घर किसको है माना मैंने'],en:['Maa ne aanchal mein sameta to ye jaana maine','Chhat kise kehte hain, ghar kisko hai maana maine']},
+ {hi:['आईना देखा तो कोई और ही मुझमें मिला','ख़ुद से बिछड़े एक अरसा हो गया, तब ये खुला'],en:['Aaina dekha to koi aur hi mujhmein mila','Khud se bichhde ek arsa ho gaya, tab ye khula']}
 ];
 /* single words for the last ink screen: a new one on every visit and every rub */
 const WORDS=[['इश्क़','Ishq'],['ख़्वाब','Khwaab'],['चाँद','Chaand'],['बारिश','Baarish'],['ख़ामोशी','Khamoshi'],['सफ़र','Safar'],['यादें','Yaadein'],['घर','Ghar'],['माँ','Maa'],['रूह','Rooh'],['इंतज़ार','Intezaar'],['आज़ादी','Aazaadi'],['काग़ज़','Kaagaz'],['सुकून','Sukoon'],['उम्मीद','Ummeed'],['आईना','Aaina'],['रात','Raat'],['मोहब्बत','Mohabbat']];
@@ -351,8 +357,8 @@ else{
 
 /* ---------- UI ---------- */
 const CAPS=['Rub the name to change it',...cur.map(()=>''),''];
-const say=()=>{const p=stage>0&&stage<WRITE?POEMS[cur[stage-1]]:null;$('#cap').textContent=p?(p.hers?'Rub the ink for another':''):CAPS[stage];$('#cap').hidden=!$('#cap').textContent;$('#sig').hidden=!p?.hers};
-const paint=()=>{say();document.documentElement.style.setProperty('--fg',LOOK[stage][3]);$('#own').hidden=stage!==WRITE;$('#langs').hidden=stage===WRITE;$('#more').hidden=stage<1;$('#more').textContent=stage===WRITE?'Another word':'Another'};
+const say=()=>{const p=stage>0&&stage<WRITE?POEMS[cur[stage-1]]:null;$('#cap').textContent=p?(p.hers?'Rub the ink for another':'Sample sher, hers coming soon'):CAPS[stage];$('#cap').hidden=!$('#cap').textContent;$('#sig').hidden=!p?.hers};
+const paint=()=>{say();document.documentElement.style.setProperty('--fg',LOOK[stage][3]);$('#own').hidden=stage!==WRITE;$('#langs').hidden=stage===WRITE;$('#more').hidden=stage<1;$('#more').textContent=stage===WRITE?'Another word':'Another sher'};
 const setLang=k=>{lang=drift=k;for(const b of $('#langs').children)b.setAttribute('aria-pressed',b.dataset.k===k);
  for(const e of document.querySelectorAll('[data-ro]')){e.dataset.hi??=e.textContent;e.textContent=k==='hi'?e.dataset.hi:e.dataset.ro;e.lang=k==='hi'?'hi':'hi-Latn'}word.placeholder=k==='hi'?'यहाँ लिखिए':'Yahan likhiye';cur.forEach((_,i)=>fill(i));if(stage!==WRITE)api.retext()};
 $('#langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){picked=true;setLang(b.dataset.k)}});
