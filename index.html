@@ -531,25 +531,28 @@ const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:re
   x.globalAlpha=1;g=x.createLinearGradient(0,0,0,110);g.addColorStop(0,'#12040a');g.addColorStop(1,'rgba(18,4,10,0)');x.fillStyle=g;x.fillRect(0,0,W,110)};
  const loop=now=>{if(!live){busy=false;return}draw(Math.min(.05,(now-last)/1000));last=now;requestAnimationFrame(loop)};
  const wake=()=>{if(calm){draw(0);return}if(live&&!busy){busy=true;last=performance.now();requestAnimationFrame(loop)}};
- new IntersectionObserver(e=>{live=e[e.length-1].isIntersecting;wake()},{rootMargin:'80px'}).observe(box);
+ new IntersectionObserver(e=>{live=e[e.length-1].isIntersecting;wake();if(live)getApi()},{rootMargin:'80px'}).observe(box);
  new ResizeObserver(()=>{const b=box.getBoundingClientRect();if(Math.abs(b.width-W)>1||Math.abs(b.height-H)>1){grow();if(!busy)draw(0)}}).observe(box);
  document.fonts?.ready.then(()=>{grow();draw(0)});
  const brush=e=>{if(calm)return;const b=box.getBoundingClientRect();p=[e.clientX-b.left,e.clientY-b.top];push=1};
  box.addEventListener('pointermove',brush);box.addEventListener('pointerdown',brush);
  btn.forEach((b,i)=>{for(const k of['pointerenter','focus'])b.addEventListener(k,()=>{hot=i;if(calm)draw(0)});for(const k of['pointerleave','blur'])b.addEventListener(k,()=>{hot=-1;if(calm)draw(0)})});
  /* Spotify's own player, loaded only when somebody asks for it; the background music waits while she speaks */
- let api,ctl,started=false;const slot=$('#slot');
- const getApi=()=>api??=new Promise((y,n)=>{window.onSpotifyIframeApiReady=y;const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.onerror=n;document.head.append(s);setTimeout(n,6000)}).catch(()=>null);
- const shut=()=>{try{ctl?.destroy()}catch(e){}ctl=null;slot.replaceChildren();$('#player').hidden=true;play=-1;btn.forEach(b=>b.setAttribute('aria-pressed',false));window.hush?.(false)};
+ let api,ctl,started=false,heard=false,back=0,nt=0;
+ /* the player ignores a play command that arrives too early, so repeat it until the player answers */
+ const nudge=(n=0)=>{clearTimeout(nt);if(!ctl||heard||play<0||n>9)return;ctl.play();nt=setTimeout(()=>nudge(n+1),900)};
+ const slot=$('#slot');
+ const getApi=()=>api??=new Promise((y,n)=>{window.onSpotifyIframeApiReady=y;const s=document.createElement('script');s.src='https://open.spotify.com/embed/iframe-api/v1';s.onerror=n;document.head.append(s);setTimeout(n,9000)}).catch(()=>{api=null;return null});
+ const shut=()=>{try{ctl?.destroy()}catch(e){}ctl=null;clearTimeout(back);clearTimeout(nt);slot.replaceChildren();$('#player').hidden=true;play=-1;btn.forEach(b=>b.setAttribute('aria-pressed',false));window.hush?.(false)};
  $('#shut').addEventListener('click',()=>{const b=btn[play];shut();b?.focus({preventScroll:true})});
- const pick=async i=>{const id=CAST[i][2];play=i;started=false;btn.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#player').hidden=false;window.hush?.(true);if(calm)draw(0);
+ const pick=async i=>{const id=CAST[i][2];play=i;started=heard=false;clearTimeout(back);btn.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));$('#player').hidden=false;window.hush?.(true);if(calm)draw(0);
   $('#player').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'});
-  if(ctl){ctl.loadUri('spotify:episode:'+id);ctl.play();return}
+  if(ctl){ctl.loadUri('spotify:episode:'+id);nt=setTimeout(nudge,700);return}
   const A=await getApi();if(play<0||ctl)return;const at=CAST[play][2];slot.replaceChildren();
   if(!A){slot.innerHTML=`<iframe src="https://open.spotify.com/embed/episode/${at}?theme=0" height="152" title="Spotify player" allow="autoplay; encrypted-media; clipboard-write; fullscreen"></iframe>`;return}
   const el=document.createElement('div');slot.append(el);
-  A.createController(el,{uri:'spotify:episode:'+at,width:'100%',height:152,theme:'dark'},c=>{if(play<0){c.destroy();return}ctl=c;c.addListener('ready',()=>c.play());
-   c.addListener('playback_update',e=>{const d=e.data;if(!d.isPaused){started=true;window.hush?.(true)}else if(started&&!d.isBuffering)window.hush?.(false)})})};
+  A.createController(el,{uri:'spotify:episode:'+at,width:'100%',height:152,theme:'dark'},c=>{if(play<0){c.destroy();return}ctl=c;c.addListener('ready',()=>nudge());
+   c.addListener('playback_update',e=>{const d=e.data;if(!d.isPaused){heard=true;clearTimeout(back);if(d.position>0)started=true;window.hush?.(true)}else if(started&&!d.isBuffering){clearTimeout(back);back=setTimeout(()=>play>=0&&window.hush?.(false),1500)}})})};
  btn.forEach((b,i)=>b.addEventListener('click',()=>play===i?shut():pick(i)))}
 /* ---------- background music: at once where the browser allows it, otherwise with the opening tap; loops until the tab closes ---------- */
 {const FILE='music.m4a',FROM=.5,LEN=116.3983,VOL=.85,b=document.querySelector('#snd'),gate=document.querySelector('#gate'),root=document.documentElement;let ac,gain,buf,src,want=true;
