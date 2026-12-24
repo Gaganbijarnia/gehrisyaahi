@@ -552,7 +552,9 @@ const $=q=>document.querySelector(q),calm=matchMedia('(prefers-reduced-motion:re
   if(!A){slot.innerHTML=`<iframe src="https://open.spotify.com/embed/episode/${at}?theme=0" height="152" title="Spotify player" allow="autoplay; encrypted-media; clipboard-write; fullscreen"></iframe>`;return}
   const el=document.createElement('div');slot.append(el);
   A.createController(el,{uri:'spotify:episode:'+at,width:'100%',height:152,theme:'dark'},c=>{if(play<0){c.destroy();return}ctl=c;c.addListener('ready',()=>nudge());
-   c.addListener('playback_update',e=>{const d=e.data;if(!d.isPaused){heard=true;clearTimeout(back);if(d.position>0)started=true;window.hush?.(true)}else if(started&&!d.isBuffering){clearTimeout(back);back=setTimeout(()=>play>=0&&window.hush?.(false),1500)}})})};
+   c.addListener('playback_update',e=>{const d=e.data;const rest=d.duration-d.position,free=()=>play>=0&&window.hush?.(false);
+    /* Spotify does not always announce the end, so time it from the last position heard */
+    if(!d.isPaused&&(d.position>0||!started)&&!(d.duration>0&&rest<=0)){heard=true;clearTimeout(back);window.hush?.(true);if(d.position>0){started=true;back=setTimeout(free,rest+1500)}}else if(started&&!d.isBuffering){clearTimeout(back);back=setTimeout(()=>play>=0&&window.hush?.(false),1500)}})})};
  btn.forEach((b,i)=>b.addEventListener('click',()=>play===i?shut():pick(i)))}
 /* ---------- background music: at once where the browser allows it, otherwise with the opening tap; loops until the tab closes ---------- */
 {const FILE='music.m4a',FROM=.5,LEN=116.3983,VOL=.85,b=document.querySelector('#snd'),gate=document.querySelector('#gate'),root=document.documentElement;let ac,gain,buf,src,want=true;
